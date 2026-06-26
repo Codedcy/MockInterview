@@ -53,7 +53,7 @@ class LLMClient:
 
         # Log request
         last_msg = msg_list[-1]["content"] if msg_list else ""
-        logger.debug(
+        logger.info(
             "LLM call | model=%s | messages=%d | system_preview=%s | user_preview=%s | tools=%s",
             self.model, len(msg_list),
             _trunc(msg_list[0]["content"]) if msg_list and msg_list[0]["role"] == "system" else "none",
@@ -67,7 +67,7 @@ class LLMClient:
 
         # Log response
         usage = response.usage
-        logger.debug(
+        logger.info(
             "LLM response | tokens: prompt=%s completion=%s total=%s | preview=%s",
             usage.prompt_tokens if usage else "?",
             usage.completion_tokens if usage else "?",
@@ -111,7 +111,7 @@ class LLMClient:
 
     async def chat_stream(self, messages: list[dict]) -> "AsyncIterator[str]":
         """Streaming chat. Yields content delta strings."""
-        logger.debug(
+        logger.info(
             "LLM stream start | model=%s | messages=%d | user_preview=%s",
             self.model, len(messages),
             _trunc(messages[-1]["content"]) if messages else "",
@@ -129,7 +129,7 @@ class LLMClient:
             if delta and delta.content:
                 full += delta.content
                 yield delta.content
-        logger.debug("LLM stream done | total_chars=%d | preview=%s", len(full), _trunc(full))
+        logger.info("LLM stream done | total_chars=%d | preview=%s", len(full), _trunc(full))
 
 
 # Module-level singleton

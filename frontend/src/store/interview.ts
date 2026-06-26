@@ -127,8 +127,9 @@ export const useInterviewStore = create<InterviewState>((set, get) => ({
   },
 
   sendAnswer: async (text) => {
-    const { interview } = get();
-    if (!interview) return;
+    const { interview, isStreaming, questions } = get();
+    // Guard: must have interview, must not be streaming, must have questions loaded
+    if (!interview || isStreaming || questions.length === 0) return;
     set(s => ({
       messages: [...s.messages, { id: crypto.randomUUID(), role: 'user', content: text }],
       error: null,

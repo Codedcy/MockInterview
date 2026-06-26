@@ -14,11 +14,14 @@ class WebFetch:
     }
 
     async def fetch(self, url: str, max_length: int = 8000) -> str:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
-            resp = await client.get(url, headers=self.HEADERS)
-            resp.raise_for_status()
-            text = self._extract(resp.text)
-            return text[:max_length]
+        try:
+            async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+                resp = await client.get(url, headers=self.HEADERS)
+                resp.raise_for_status()
+                text = self._extract(resp.text)
+                return text[:max_length]
+        except Exception as e:
+            return f"[无法抓取页面: {e}]"
 
     def _extract(self, html: str) -> str:
         try:

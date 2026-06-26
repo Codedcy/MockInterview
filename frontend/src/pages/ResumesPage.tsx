@@ -57,13 +57,14 @@ export default function ResumesPage() {
         <p className="text-base text-muted max-w-[60ch]">上传你的简历，用于创建针对性的模拟面试。</p>
       </div>
 
-      <div className="upload-zone" onClick={() => fileRef.current?.click()}>
+      <div className={`upload-zone ${uploading ? 'opacity-50 pointer-events-none' : ''}`}
+        onClick={() => { if (!uploading) fileRef.current?.click(); }}>
         <div className="text-meta">
           <Icon name="icon-upload" size={36} />
         </div>
         <div className="text-base font-medium">{uploading ? '上传中…' : '点击或拖拽上传简历'}</div>
         <div className="text-sm text-muted">支持 PDF、DOCX 格式，最大 10 MB</div>
-        <input ref={fileRef} type="file" accept=".pdf,.docx" className="hidden" onChange={handleUpload} />
+        <input ref={fileRef} type="file" accept=".pdf,.docx" className="hidden" onChange={handleUpload} disabled={uploading} />
       </div>
 
       {error && <div className="card text-center text-danger">{error}</div>}

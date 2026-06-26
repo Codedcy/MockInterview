@@ -12,7 +12,7 @@ class SearchResult:
 
 
 class BingSearch:
-    BASE_URL = "https://www.bing.com/search"
+    BASE_URL = "https://cn.bing.com/search"
     HEADERS = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -24,7 +24,7 @@ class BingSearch:
 
     async def search(self, query: str, num: int = 8) -> list[SearchResult]:
         params = {"q": query, "count": min(num, 20), "setlang": "zh-Hans"}
-        async with httpx.AsyncClient(timeout=15) as client:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
             resp = await client.get(self.BASE_URL, params=params, headers=self.HEADERS)
             resp.raise_for_status()
             return self._parse(resp.text)

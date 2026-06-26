@@ -63,11 +63,15 @@ export default function InterviewPage() {
     }
   }, [isRecording, speechText]);
 
+  // Mutex guards
+  const noQuestionsYet = questions.length === 0;
+  const inputDisabled = noQuestionsYet || isStreaming || store.interview?.status === 'completed';
+  const canSend = !inputDisabled && inputText.trim().length > 0;
+
   const handleSend = () => {
-    const text = inputText.trim();
-    if (!text || store.isStreaming) return;
+    if (!canSend) return;
     setInputText('');
-    store.sendAnswer(text);
+    store.sendAnswer(inputText.trim());
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -185,9 +189,14 @@ export default function InterviewPage() {
           {/* Input area */}
           <div className="p-4 border-t border-border flex gap-3 items-end bg-surface">
             <button
-              className={`w-11 h-11 rounded-full border border-border bg-bg grid place-items-center cursor-pointer shrink-0 transition-colors hover:border-accent flex-shrink-0 ${isRecording ? 'voice-btn recording !bg-danger !border-danger !text-white' : ''}`}
+              className={`w-11 h-11 rounded-full border grid place-items-center shrink-0 transition-colors flex-shrink-0 ${
+                inputDisabled ? 'border-border-soft bg-surface text-meta cursor-not-allowed opacity-50' :
+                isRecording ? 'voice-btn recording !bg-danger !border-danger !text-white cursor-pointer border-border bg-bg hover:border-accent' :
+                'border-border bg-bg cursor-pointer hover:border-accent'
+              }`}
               onClick={toggleMic}
-              title={isRecording ? '停止录音' : '语音输入'}
+              disabled={inputDisabled}
+              title={inputDisabled ? (noQuestionsYet ? '等待面试官提问…' : '面试官正在输入…') : (isRecording ? '停止录音' : '语音输入')}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="23" /><line x1="8" y1="23" x2="16" y2="23" />
@@ -195,16 +204,21 @@ export default function InterviewPage() {
             </button>
             <textarea
               ref={inputRef}
-              className="flex-1 border border-border rounded-sm py-3 px-4 font-body text-base resize-none outline-none min-h-[44px] max-h-[120px] transition-colors focus:border-accent focus:shadow-[0_0_0_4px_rgba(0,113,227,0.35)]"
+              className="flex-1 border border-border rounded-sm py-3 px-4 font-body text-base resize-none outline-none min-h-[44px] max-h-[120px] transition-colors focus:border-accent focus:shadow-[0_0_0_4px_rgba(0,113,227,0.35)] disabled:bg-surface disabled:text-meta disabled:cursor-not-allowed"
               rows={1}
-              placeholder="输入你的回答… (Enter 发送，Shift+Enter 换行)"
+              placeholder={noQuestionsYet ? '等待面试官提问…' : isStreaming ? '面试官正在输入…' : '输入你的回答… (Enter 发送，Shift+Enter 换行)'}
               value={inputText}
               onChange={e => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
+              disabled={inputDisabled}
             />
             <button
-              className="w-11 h-11 rounded-full border-none bg-accent text-accent-on grid place-items-center cursor-pointer shrink-0 transition-colors hover:bg-accent-hover active:scale-95"
+              className={`w-11 h-11 rounded-full border-none grid place-items-center shrink-0 transition-colors ${
+                canSend ? 'bg-accent text-accent-on cursor-pointer hover:bg-accent-hover active:scale-95' :
+                'bg-surface text-meta cursor-not-allowed opacity-40'
+              }`}
               onClick={handleSend}
+              disabled={!canSend}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
