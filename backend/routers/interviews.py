@@ -10,7 +10,7 @@ from services.resume_service import ResumeService
 from schemas.interview import CreateInterviewRequest, InterviewResponse, InterviewListResponse, AnswerRequest
 from errors import ConflictError
 from agent.llm_client import get_llm_client
-from agent.mcp_client import _mcp_manager
+import agent.mcp_client as mcp_mod
 from agent.engine import InterviewAgent, _agent_registry
 
 router = APIRouter(prefix="/api/v1/interviews")
@@ -58,7 +58,7 @@ async def _sse_generator(queue: asyncio.Queue):
 
 @router.post("/{interview_id}/start")
 async def start_interview(interview_id: int, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
-    # Validate interview exists
+    """Start the interview agent. Returns immediately; stream via GET /stream."""
     svc = InterviewService(db)
     await svc.get_interview(interview_id)
 
@@ -66,14 +66,26 @@ async def start_interview(interview_id: int, background_tasks: BackgroundTasks, 
 
     agent = InterviewAgent(
         llm=get_llm_client(),
-        mcp=_mcp_manager,
+        mcp=mcp_mod._mcp_manager,
         db_factory=async_session,
     )
+    agent._stream_queue = stream_queue
+    agent._answer_queue = asyncio.Queue()
+    agent._end_signal = asyncio.Event()
     _agent_registry[interview_id] = agent
-    background_tasks.add_task(agent.run, interview_id, stream_queue)
 
+    background_tasks.add_task(agent.run, interview_id, stream_queue)
+    return {"ok": True}
+
+
+@router.get("/{interview_id}/stream")
+async def interview_stream(interview_id: int):
+    """SSE stream for an active interview."""
+    agent = _agent_registry.get(interview_id)
+    if not agent or not agent._stream_queue:
+        raise ConflictError("INTERVIEW_NO_QUESTIONS", "面试还没开始，请先点击「开始面试」")
     return StreamingResponse(
-        _sse_generator(stream_queue),
+        _sse_generator(agent._stream_queue),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

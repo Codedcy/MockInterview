@@ -29,15 +29,21 @@ export const useInterviewStore = create<InterviewState>((set, get) => ({
   connectSSE: async (interviewId) => {
     get().closeSSE();
 
-    // Launch interview via POST, then connect SSE
+    // 1. Start interview agent via POST (returns immediately)
     try {
-      await fetch(`/api/v1/interviews/${interviewId}/start`, { method: 'POST' });
+      const resp = await fetch(`/api/v1/interviews/${interviewId}/start`, { method: 'POST' });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        set({ error: (err as any).userMessage || '无法启动面试' });
+        return;
+      }
     } catch (e) {
-      set({ error: '无法启动面试' });
+      set({ error: '无法连接服务，启动面试失败' });
       return;
     }
 
-    const es = new EventSource(`/api/v1/interviews/${interviewId}/start`);
+    // 2. Connect to SSE event stream via GET
+    const es = new EventSource(`/api/v1/interviews/${interviewId}/stream`);
     _eventSource = es;
 
     es.addEventListener('start', (e: MessageEvent) => {
