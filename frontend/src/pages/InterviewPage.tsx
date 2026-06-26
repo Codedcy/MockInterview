@@ -120,6 +120,12 @@ export default function InterviewPage() {
   // Active interview session
   const { messages, questions, streamingText, isStreaming, error, currentQuestionIndex, totalQuestions } = store;
   const answered = questions.filter(q => q.status === 'done').length;
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom when new messages arrive or streaming text updates
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'instant' });
+  }, [messages, streamingText]);
 
   return (
     <AppShell>
@@ -157,6 +163,7 @@ export default function InterviewPage() {
                 </div>
               </div>
             )}
+            <div ref={chatEndRef} />
           </div>
 
           {/* Voice indicator */}

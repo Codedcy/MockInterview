@@ -76,7 +76,16 @@ export const useInterviewStore = create<InterviewState>((set, get) => ({
       }));
     });
 
-    es.addEventListener('evaluation', () => {});
+    es.addEventListener('evaluation', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      if (d.result === 'passed') {
+        set(s => ({
+          questions: s.questions.map(q =>
+            q.id === d.question_id ? { ...q, status: 'done' as const } : q
+          ),
+        }));
+      }
+    });
 
     es.addEventListener('hint', (e: MessageEvent) => {
       const d = JSON.parse(e.data);
