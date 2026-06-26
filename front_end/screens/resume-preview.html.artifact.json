@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "screens/resume-preview.html",
+  "entry": "screens/resume-preview.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-06-24T09:47:21.830Z",
+  "updatedAt": "2026-06-24T09:47:21.830Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

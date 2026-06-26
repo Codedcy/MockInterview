@@ -1,0 +1,115 @@
+import { create } from 'zustand';
+import type { Interview, Question, Message } from '../lib/types';
+import { api } from '../lib/api';
+
+interface InterviewState {
+  interview: Interview | null;
+  questions: Question[];
+  messages: Message[];
+  isStreaming: boolean;
+  streamingText: string;
+  currentQuestionIndex: number;
+  totalQuestions: number;
+  error: string | null;
+
+  connectSSE: (interviewId: number) => void;
+  closeSSE: () => void;
+  sendAnswer: (text: string) => Promise<void>;
+  endInterview: () => Promise<void>;
+  setError: (msg: string | null) => void;
+  setInterview: (iv: Interview) => void;
+}
+
+let _eventSource: EventSource | null = null;
+
+export const useInterviewStore = create<InterviewState>((set, get) => ({
+  interview: null, questions: [], messages: [], isStreaming: false,
+  streamingText: '', currentQuestionIndex: 0, totalQuestions: 0, error: null,
+
+  connectSSE: async (interviewId) => {
+    get().closeSSE();
+
+    // Launch interview via POST, then connect SSE
+    try {
+      await fetch(`/api/v1/interviews/${interviewId}/start`, { method: 'POST' });
+    } catch (e) {
+      set({ error: '无法启动面试' });
+      return;
+    }
+
+    const es = new EventSource(`/api/v1/interviews/${interviewId}/start`);
+    _eventSource = es;
+
+    es.addEventListener('start', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      set({ totalQuestions: d.total_questions });
+    });
+
+    es.addEventListener('token', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      set(s => ({ isStreaming: true, streamingText: s.streamingText + d.text }));
+    });
+
+    es.addEventListener('question', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      set(s => ({
+        messages: s.streamingText
+          ? [...s.messages, { id: crypto.randomUUID(), role: 'agent', content: s.streamingText }]
+          : s.messages,
+        streamingText: '', isStreaming: false,
+        questions: [...s.questions, { id: d.id, interview_id: interviewId, order: d.order, text: d.text, status: 'current' as const }],
+        currentQuestionIndex: d.order,
+      }));
+    });
+
+    es.addEventListener('follow_up', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      set(s => ({
+        messages: [...s.messages, { id: crypto.randomUUID(), role: 'agent', content: d.text }],
+        streamingText: '', isStreaming: false,
+      }));
+    });
+
+    es.addEventListener('evaluation', () => {});
+
+    es.addEventListener('complete', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      set({ isStreaming: false });
+      get().closeSSE();
+      window.location.href = `/report?interviewId=${d.interview_id}`;
+    });
+
+    es.addEventListener('error', (e: any) => {
+      let msg = '连接断开，正在重连…';
+      try { const d = JSON.parse(e.data); msg = d.userMessage || msg; } catch {}
+      set({ error: msg, isStreaming: false });
+    });
+  },
+
+  closeSSE: () => {
+    if (_eventSource) { _eventSource.close(); _eventSource = null; }
+  },
+
+  sendAnswer: async (text) => {
+    const { interview } = get();
+    if (!interview) return;
+    set(s => ({
+      messages: [...s.messages, { id: crypto.randomUUID(), role: 'user', content: text }],
+      error: null,
+    }));
+    try {
+      await api.submitAnswer(interview.id, text);
+    } catch (e: any) {
+      set({ error: e.userMessage || '发送失败，请重试' });
+    }
+  },
+
+  endInterview: async () => {
+    const { interview } = get();
+    if (!interview) return;
+    try { await api.endInterview(interview.id); } catch {}
+  },
+
+  setError: (msg) => set({ error: msg }),
+  setInterview: (iv) => set({ interview: iv }),
+}));

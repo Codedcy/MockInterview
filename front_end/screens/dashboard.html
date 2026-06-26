@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>首页概览 — MockInterview</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main">
+      <div class="page-header">
+        <h1 class="page-title">首页概览</h1>
+        <p class="page-subtitle">追踪你的模拟面试进度，发现提升机会。</p>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">最近面试</h3>
+          <a href="create-interview.html" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            新建面试
+          </a>
+        </div>
+        <div id="interviewTableContainer">
+          <table class="interview-table">
+            <thead>
+              <tr><th>公司</th><th>岗位</th><th>等级</th><th>日期</th><th>状态</th><th>得分</th></tr>
+            </thead>
+            <tbody id="interviewTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyInterviews" class="empty-state" style="display:none">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <p>还没有面试记录，创建你的第一次模拟面试吧。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/store.js"></script>
+  <script src="../js/icons.js"></script>
+  <script>
+    (function () {
+      // Sidebar
+      var sidebar = document.getElementById("sidebar");
+      var SCREENS = [
+        { href: "dashboard.html", icon: "icon-dashboard", label: "首页概览", section: "主导航" },
+        { href: "resumes.html", icon: "icon-file", label: "简历管理" },
+        { href: "create-interview.html", icon: "icon-plus", label: "创建面试" },
+        { href: "interview-session.html", icon: "icon-message", label: "面试进行中" },
+        { href: "report.html", icon: "icon-clipboard", label: "面试报告" },
+        { href: "library.html", icon: "icon-book", label: "面经库" }
+      ];
+      var current = window.location.pathname.split("/").pop();
+      var html = '<a href="../index.html" class="sidebar-brand">Mock<span>Interview</span></a>';
+      var section = "";
+      SCREENS.forEach(function (s, i) {
+        if (i === 0) { html += '<div class="nav-section-label">主导航</div>'; }
+        if (i === 3) { html += '<div class="nav-divider"></div><div class="nav-section-label">面试与复盘</div>'; }
+        html += '<a href="' + s.href + '" class="nav-item' + (current === s.href ? ' active' : '') + '">';
+        html += '<svg width="18" height="18" viewBox="0 0 24 24"><use href="#' + s.icon + '"/></svg>';
+        html += s.label + '</a>';
+      });
+      sidebar.innerHTML = html;
+
+      // Stats
+      var interviews = MockStore.getInterviews();
+      var resumes = MockStore.getResumes();
+      var completed = interviews.filter(function (iv) { return iv.status === "completed"; });
+      var avgScore = completed.length
+        ? Math.round(completed.reduce(function (s, iv) { return s + (iv.score || 0); }, 0) / completed.length)
+        : null;
+
+      document.getElementById("statsGrid").innerHTML =
+        '<div class="stat-card"><div class="stat-value">' + interviews.length + '</div><div class="stat-label">总面试次数</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + completed.length + '</div><div class="stat-label">已完成</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + (avgScore !== null ? avgScore + "分" : "—") + '</div><div class="stat-label">平均得分</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + resumes.length + '</div><div class="stat-label">简历数量</div></div>';
+
+      // Interview table
+      var tbody = document.getElementById("interviewTableBody");
+      if (interviews.length === 0) {
+        document.getElementById("interviewTableContainer").style.display = "none";
+        document.getElementById("emptyInterviews").style.display = "flex";
+      } else {
+        tbody.innerHTML = interviews.slice(0, 5).map(function (iv) {
+          return '<tr>' +
+            '<td style="font-weight:600">' + iv.company + '</td>' +
+            '<td>' + iv.position + '</td>' +
+            '<td>' + iv.level + '</td>' +
+            '<td style="color:var(--muted)">' + iv.date + '</td>' +
+            '<td>' + (iv.status === "completed"
+              ? '<span class="badge badge-success">已完成</span>'
+              : '<span class="badge badge-accent">进行中</span>') + '</td>' +
+            '<td style="font-family:var(--font-mono);font-weight:600">' + (iv.score !== null ? iv.score + "分" : "—") + '</td>' +
+            '</tr>';
+        }).join("");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "screens/resumes.html",
+  "entry": "screens/resumes.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-06-24T09:31:33.259Z",
+  "updatedAt": "2026-06-24T09:31:33.259Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

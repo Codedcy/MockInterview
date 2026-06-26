@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>创建面试 — MockInterview</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="main">
+      <div class="page-header">
+        <h1 class="page-title">创建模拟面试</h1>
+        <p class="page-subtitle">选择简历并配置目标公司与岗位信息，AI 将基于这些信息生成个性化面试。</p>
+      </div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div class="field form-grid-full">
+            <label>选择简历</label>
+            <select id="resumeSelect">
+              <option value="">— 请选择一份简历 —</option>
+            </select>
+            <div class="field-help">选择一份简历作为面试的基础背景</div>
+          </div>
+
+          <div class="field">
+            <label>目标公司</label>
+            <input type="text" id="companyInput" placeholder="例如：字节跳动、阿里巴巴、腾讯…" />
+          </div>
+
+          <div class="field">
+            <label>目标等级</label>
+            <input type="text" id="levelInput" placeholder="例如：P7、T9、高级、资深…" />
+          </div>
+
+          <div class="field">
+            <label>目标岗位</label>
+            <input type="text" id="positionInput" placeholder="例如：前端工程师、全栈工程师…" />
+          </div>
+
+          <div class="field form-grid-full">
+            <label>岗位描述（可选）</label>
+            <textarea id="jdInput" rows="4" placeholder="粘贴目标岗位的 JD 描述，AI 将据此调整面试重点…"></textarea>
+            <div class="field-help">提供 JD 可让 AI 更精准地匹配面试方向</div>
+          </div>
+        </div>
+
+        <div style="margin-top:var(--space-6);display:flex;gap:var(--space-3)">
+          <button class="btn btn-primary" id="startBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            开始模拟面试
+          </button>
+          <button class="btn btn-secondary" id="resetBtn">重置</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/store.js"></script>
+  <script src="../js/icons.js"></script>
+  <script>
+    (function () {
+      // Sidebar
+      var sidebar = document.getElementById("sidebar");
+      var SCREENS = [
+        { href: "dashboard.html", icon: "icon-dashboard", label: "首页概览" },
+        { href: "resumes.html", icon: "icon-file", label: "简历管理" },
+        { href: "create-interview.html", icon: "icon-plus", label: "创建面试" },
+        { href: "interview-session.html", icon: "icon-message", label: "面试进行中" },
+        { href: "report.html", icon: "icon-clipboard", label: "面试报告" },
+        { href: "library.html", icon: "icon-book", label: "面经库" }
+      ];
+      var current = window.location.pathname.split("/").pop();
+      var html = '<a href="../index.html" class="sidebar-brand">Mock<span>Interview</span></a>';
+      SCREENS.forEach(function (s, i) {
+        if (i === 0) html += '<div class="nav-section-label">主导航</div>';
+        if (i === 3) html += '<div class="nav-divider"></div><div class="nav-section-label">面试与复盘</div>';
+        html += '<a href="' + s.href + '" class="nav-item' + (current === s.href ? ' active' : '') + '">';
+        html += '<svg width="18" height="18" viewBox="0 0 24 24"><use href="#' + s.icon + '"/></svg>';
+        html += s.label + '</a>';
+      });
+      sidebar.innerHTML = html;
+
+      // Populate resume dropdown
+      var select = document.getElementById("resumeSelect");
+      MockStore.getResumes().forEach(function (r) {
+        var opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.name;
+        select.appendChild(opt);
+      });
+
+      // Form validation
+      var companyInput = document.getElementById("companyInput");
+      var positionInput = document.getElementById("positionInput");
+      var startBtn = document.getElementById("startBtn");
+
+      function checkValid() {
+        startBtn.disabled = !(select.value && companyInput.value.trim() && positionInput.value.trim());
+        startBtn.style.opacity = startBtn.disabled ? "0.4" : "1";
+        startBtn.style.cursor = startBtn.disabled ? "not-allowed" : "pointer";
+      }
+
+      select.addEventListener("change", checkValid);
+      companyInput.addEventListener("input", checkValid);
+      positionInput.addEventListener("input", checkValid);
+
+      // Start interview
+      startBtn.addEventListener("click", function () {
+        var interview = MockStore.addInterview({
+          company: companyInput.value.trim(),
+          level: document.getElementById("levelInput").value.trim() || "未指定",
+          position: positionInput.value.trim(),
+          description: document.getElementById("jdInput").value.trim()
+        });
+        MockStore.setActiveInterview(interview);
+        window.location.href = "interview-session.html";
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        select.value = "";
+        companyInput.value = "";
+        document.getElementById("levelInput").value = "";
+        positionInput.value = "";
+        document.getElementById("jdInput").value = "";
+        checkValid();
+      });
+    })();
+  </script>
+</body>
+</html>
