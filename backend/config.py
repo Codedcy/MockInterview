@@ -4,7 +4,11 @@ from pathlib import Path
 
 
 class Settings(BaseSettings):
-    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
+    model_config = {
+        "env_file": str(Path(__file__).parent / ".env"),
+        "env_file_encoding": "utf-8",
+        "extra": "ignore",
+    }
 
     # DeepSeek — set DEEPSEEK_API_KEY in your system environment
     deepseek_api_key: str = ""
