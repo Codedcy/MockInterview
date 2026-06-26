@@ -20,7 +20,9 @@ async def lifespan(app: FastAPI):
     import agent.mcp_client as mcp_mod
     mcp = mcp_mod.MCPClientManager()
     try:
-        await mcp.connect("web-search", "python", ["-m", "mcp_servers.web_search.server"])
+        import sys, os
+        backend_dir = os.path.dirname(os.path.abspath(__file__))
+        await mcp.connect("web-search", sys.executable, ["-m", "mcp_servers.web_search.server"], cwd=backend_dir)
         logger.info("MCP web-search server connected")
     except Exception as e:
         logger.warning(f"MCP web-search server not available (non-blocking): {e}")

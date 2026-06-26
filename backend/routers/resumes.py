@@ -36,7 +36,14 @@ async def upload_resume(file: UploadFile = File(...), db: AsyncSession = Depends
     file_type = ALLOWED_TYPES[file.content_type]
     ocr = OCRAdapter()
     parser = ResumeParser(ocr)
-    parsed = await parser.parse(content, file.filename)
+    try:
+        parsed = await parser.parse(content, file.filename)
+    except (ValueError, Exception) as e:
+        raise ParseError(
+            code="PARSE_ERROR_CORRUPTED_FILE",
+            user_message="文件似乎已损坏或格式不正确，无法正常解析",
+            detail=str(e),
+        )
 
     # LLM structurize (best-effort)
     structured = parsed.content_text

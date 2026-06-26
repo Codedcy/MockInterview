@@ -12,9 +12,9 @@ class MCPClientManager:
         self._servers: dict[str, dict] = {}
         self._tools: list[dict] = []
 
-    async def connect(self, name: str, command: str, args: list[str]) -> None:
+    async def connect(self, name: str, command: str, args: list[str], cwd: str | None = None) -> None:
         exit_stack = AsyncExitStack()
-        params = StdioServerParameters(command=command, args=args)
+        params = StdioServerParameters(command=command, args=args, cwd=cwd) if cwd else StdioServerParameters(command=command, args=args)
         stdio = await exit_stack.enter_async_context(stdio_client(params))
         read, write = stdio
         session = await exit_stack.enter_async_context(ClientSession(read, write))
