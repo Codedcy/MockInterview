@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from datetime import datetime
+from pydantic import BaseModel, field_serializer
 
 
 class DimensionScore(BaseModel):
@@ -16,6 +17,10 @@ class ReportResponse(BaseModel):
     weaknesses: list[str]
     suggestions: list[str]
     summary: str
-    created_at: str
+    created_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_serializer("created_at")
+    def serialize_dt(self, dt: datetime, _info) -> str:
+        return dt.isoformat()

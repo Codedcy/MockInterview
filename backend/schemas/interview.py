@@ -1,5 +1,5 @@
-from pydantic import BaseModel
 from datetime import datetime
+from pydantic import BaseModel, field_serializer
 
 
 class CreateInterviewRequest(BaseModel):
@@ -30,6 +30,10 @@ class InterviewResponse(BaseModel):
     completed_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+    @field_serializer("created_at", "completed_at")
+    def serialize_dt(self, dt: datetime | None, _info) -> str | None:
+        return dt.isoformat() if dt else None
 
 
 class InterviewListResponse(BaseModel):
