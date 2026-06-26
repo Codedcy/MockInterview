@@ -1,0 +1,4 @@
+2026-06-26 17:16:31 | INFO    | mockinterview | Starting MockInterview server...
+2026-06-26 17:16:31 | INFO    | mockinterview | Database initialized
+2026-06-26 17:16:32 | INFO    | mockinterview.mcp | MCP server 'web-search' connected with 2 tools
+2026-06-26 17:16:32 | INFO    | mockinterview | MCP web-search server connected

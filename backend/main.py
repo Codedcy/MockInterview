@@ -1,12 +1,43 @@
 """FastAPI application entry point."""
+import os
+import sys
 import logging
+from logging.handlers import RotatingFileHandler
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import init_db
 from config import settings
 
-logging.basicConfig(level=settings.log_level.upper())
+# ── Logging: console + rotating file ──────────────────────────
+LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+os.makedirs(LOG_DIR, exist_ok=True)
+LOG_FILE = os.path.join(LOG_DIR, "server.log")
+
+fmt = logging.Formatter(
+    "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+
+# Root logger — capture all
+root = logging.getLogger()
+root.setLevel(settings.log_level.upper())
+
+# Console handler
+console = logging.StreamHandler(sys.stdout)
+console.setLevel(settings.log_level.upper())
+console.setFormatter(fmt)
+
+# File handler — rotate at 10MB, keep 3 backups
+file_handler = RotatingFileHandler(LOG_FILE, maxBytes=10 * 1024 * 1024, backupCount=3, encoding="utf-8")
+file_handler.setLevel(logging.DEBUG)  # file always at DEBUG for full trace
+file_handler.setFormatter(fmt)
+
+# Replace any existing handlers
+root.handlers.clear()
+root.addHandler(console)
+root.addHandler(file_handler)
+
 logger = logging.getLogger("mockinterview")
 
 
