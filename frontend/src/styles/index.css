@@ -25,34 +25,74 @@
 
 /* Base */
 html, body, #root {
-  @apply w-full h-full bg-bg text-fg font-body text-base antialiased;
+  width: 100%; height: 100%;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Component classes matching prototype */
-@utility app-shell {
+/* ======== Layout ======== */
+.app-shell {
   display: grid;
   grid-template-columns: 260px 1fr;
   height: 100vh;
   overflow: hidden;
 }
 
-@utility sidebar {
-  @apply bg-surface border-r border-border flex flex-col p-6 gap-2 select-none overflow-y-auto;
+.sidebar {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 8px;
+  user-select: none;
+  overflow-y: auto;
 }
 
-@utility nav-item {
-  @apply flex items-center gap-3 py-3 px-3 rounded-[8px] font-medium text-sm text-fg-2 cursor-pointer no-underline;
+.main-content {
+  overflow-y: auto;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ======== Nav ======== */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--color-fg-2);
+  cursor: pointer;
+  text-decoration: none;
   transition: background 0.15s, color 0.15s;
 }
+.nav-item svg { flex-shrink: 0; }
 .nav-item:hover { background: rgba(29, 29, 31, 0.06); color: var(--color-fg); }
 .nav-item.active { background: rgba(0, 113, 227, 0.10); color: var(--color-accent); font-weight: 600; }
 
-@utility main-content {
-  @apply overflow-y-auto p-12 flex flex-col gap-8;
-}
-
-@utility btn {
-  @apply inline-flex items-center gap-2 px-4 py-2 rounded-[980px] font-semibold text-sm tracking-wide cursor-pointer border-none no-underline;
+/* ======== Buttons ======== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 980px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  white-space: nowrap;
   transition: all 0.15s;
 }
 .btn-primary { background: var(--color-accent); color: var(--color-accent-on); }
@@ -63,18 +103,28 @@ html, body, #root {
 .btn-danger { background: transparent; color: var(--color-danger); }
 .btn-danger:hover { background: rgba(220, 38, 38, 0.08); }
 
-@utility card {
-  @apply bg-bg rounded-[18px] border border-border p-6;
+/* ======== Cards ======== */
+.card {
+  background: var(--color-bg);
+  border-radius: 18px;
+  border: 1px solid var(--color-border);
+  padding: 24px;
   transition: box-shadow 0.15s;
 }
 .card:hover { box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
 
-@utility field {
-  @apply flex flex-col gap-1;
-}
-.field label { @apply text-sm font-semibold text-fg; }
+/* ======== Form ======== */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 14px; font-weight: 600; color: var(--color-fg); }
 .field input, .field textarea, .field select {
-  @apply py-3 px-4 border border-border rounded-[8px] font-body text-base text-fg bg-bg outline-none;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  color: var(--color-fg);
+  background: var(--color-bg);
+  outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible {
@@ -82,7 +132,7 @@ html, body, #root {
   box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.35);
 }
 
-/* Streaming cursor animation */
+/* ======== Animations ======== */
 .streaming-cursor::after {
   content: "▊";
   animation: blink 0.8s step-end infinite;
@@ -90,11 +140,10 @@ html, body, #root {
 }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-/* Voice recording pulse */
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .voice-btn.recording { animation: pulse 1.2s ease infinite; }
 
-/* Score ring */
+/* ======== Score Ring ======== */
 .score-ring {
   width: 140px; height: 140px;
   border-radius: 50%;
@@ -116,14 +165,12 @@ html, body, #root {
   position: absolute;
 }
 
-/* Form grid */
+/* ======== Grids ======== */
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .form-grid-full { grid-column: 1 / -1; }
-
-/* Stats */
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 
-/* Upload zone */
+/* ======== Upload ======== */
 .upload-zone {
   border: 2px dashed var(--color-border); border-radius: 18px;
   padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 12px;
@@ -132,11 +179,11 @@ html, body, #root {
 }
 .upload-zone:hover { border-color: var(--color-accent); background: rgba(0, 113, 227, 0.03); }
 
-/* Message bubbles */
+/* ======== Messages ======== */
 .msg-bubble-agent { background: var(--color-surface); color: var(--color-fg); border: 1px solid var(--color-border-soft); border-radius: 18px; }
 .msg-bubble-user { background: var(--color-accent); color: var(--color-accent-on); border-radius: 18px; }
 
-/* Responsive */
+/* ======== Responsive ======== */
 @media (max-width: 1024px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar { display: none; }

@@ -42,7 +42,7 @@ export function IconSprite() {
 
 export function Icon({ name, size = 18 }: { name: string; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24">
+    <svg width={size} height={size} viewBox="0 0 24 24" className="shrink-0 align-middle">
       <use href={`#${name}`} />
     </svg>
   );
