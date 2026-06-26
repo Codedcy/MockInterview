@@ -39,8 +39,19 @@ node --version 2>&1 || true
 
 # ---- Check API Key ----
 echo -n "  [3] API Key: "
+# Try to read from .env file if env var not set
+if [ -z "${DEEPSEEK_API_KEY}" ] && [ -f "$SCRIPT_DIR/backend/.env" ]; then
+    export DEEPSEEK_API_KEY=$(grep -oP 'DEEPSEEK_API_KEY=\K.*' "$SCRIPT_DIR/backend/.env" 2>/dev/null | head -1)
+fi
+# Try to read from Windows registry (setx) if still not set
+if [ -z "${DEEPSEEK_API_KEY}" ]; then
+    WIN_KEY=$(cmd //c "echo %DEEPSEEK_API_KEY%" 2>/dev/null | tr -d '\r\n' | grep -v '^%')
+    [ -n "$WIN_KEY" ] && export DEEPSEEK_API_KEY="$WIN_KEY"
+fi
 if [ -z "${DEEPSEEK_API_KEY}" ]; then
     echo -e "${YELLOW}not set (LLM calls will fail)${NC}"
+    echo "        Set via: export DEEPSEEK_API_KEY=sk-xxx"
+    echo "        Or write to: backend/.env"
 else
     echo -e "${GREEN}configured${NC}"
 fi
@@ -91,6 +102,7 @@ kill_port 5173
 # ---- Start backend ----
 echo "  [7] Starting backend on http://localhost:8080 ..."
 cd "$SCRIPT_DIR/backend"
+export DEEPSEEK_API_KEY
 $PYTHON main.py &
 BACKEND_PID=$!
 

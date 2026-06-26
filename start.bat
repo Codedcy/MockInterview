@@ -29,10 +29,20 @@ node --version 2>&1
 
 :: ---- Check API Key ----
 echo   [3] Checking DEEPSEEK_API_KEY...
+:: Try reading from system env first
+if not defined DEEPSEEK_API_KEY (
+    :: Try reading from .env file
+    for /f "tokens=2 delims==" %%a in ('findstr "DEEPSEEK_API_KEY" "%~dp0backend\.env" 2^>nul') do (
+        set DEEPSEEK_API_KEY=%%a
+    )
+)
 python -c "import os; exit(0 if os.environ.get('DEEPSEEK_API_KEY') else 1)" >nul 2>&1
 if errorlevel 1 (
     echo        [WARN] Not set - LLM calls will fail
     echo        Set it via: setx DEEPSEEK_API_KEY sk-xxx
+    echo        Or create backend\.env with: DEEPSEEK_API_KEY=sk-xxx
+) else (
+    echo        Configured
 )
 
 :: ---- Install backend ----
