@@ -41,7 +41,7 @@ class InterviewAgent:
                 await self._extract_library(interview_id, ctx, report, db)
             except Exception as e:
                 logger.exception("Agent pipeline error")
-                await self._emit("error", {
+                await self._emit("agent_error", {
                     "code": "AGENT_ERROR",
                     "userMessage": f"面试过程中出现异常，面试进度已保存: {e}",
                 })

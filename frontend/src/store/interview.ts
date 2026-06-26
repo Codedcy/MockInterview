@@ -78,6 +78,14 @@ export const useInterviewStore = create<InterviewState>((set, get) => ({
 
     es.addEventListener('evaluation', () => {});
 
+    es.addEventListener('hint', (e: MessageEvent) => {
+      const d = JSON.parse(e.data);
+      set(s => ({
+        messages: [...s.messages, { id: crypto.randomUUID(), role: 'agent', content: d.text }],
+        streamingText: '', isStreaming: false,
+      }));
+    });
+
     es.addEventListener('complete', (e: MessageEvent) => {
       const d = JSON.parse(e.data);
       set({ isStreaming: false });
@@ -85,10 +93,23 @@ export const useInterviewStore = create<InterviewState>((set, get) => ({
       window.location.href = `/report?interviewId=${d.interview_id}`;
     });
 
-    es.addEventListener('error', (e: any) => {
-      let msg = '连接断开，正在重连…';
-      try { const d = JSON.parse(e.data); msg = d.userMessage || msg; } catch {}
-      set({ error: msg, isStreaming: false });
+    // Server-sent agent errors (named "agent_error")
+    es.addEventListener('agent_error', (e: MessageEvent) => {
+      try {
+        const d = JSON.parse(e.data);
+        set({ error: d.userMessage || '面试过程出现异常', isStreaming: false });
+      } catch {
+        set({ error: '面试过程出现异常', isStreaming: false });
+      }
+    });
+
+    // EventSource connection errors (NOT server errors)
+    es.addEventListener('error', () => {
+      // Only show disconnect message if we were actually streaming (connected before)
+      const { interview } = get();
+      if (interview) {
+        set(s => ({ error: s.error || '连接断开，正在重连…' }));
+      }
     });
   },
 
