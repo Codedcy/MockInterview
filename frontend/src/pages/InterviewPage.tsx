@@ -63,17 +63,6 @@ export default function InterviewPage() {
     }
   }, [isRecording, speechText]);
 
-  // Mutex guards
-  const noQuestionsYet = questions.length === 0;
-  const inputDisabled = noQuestionsYet || isStreaming || store.interview?.status === 'completed';
-  const canSend = !inputDisabled && inputText.trim().length > 0;
-
-  const handleSend = () => {
-    if (!canSend) return;
-    setInputText('');
-    store.sendAnswer(inputText.trim());
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
@@ -130,6 +119,17 @@ export default function InterviewPage() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'instant' });
   }, [messages, streamingText]);
+
+  // Mutex guards
+  const noQuestionsYet = questions.length === 0;
+  const inputDisabled = noQuestionsYet || isStreaming || store.interview?.status === 'completed';
+  const canSend = !inputDisabled && inputText.trim().length > 0;
+
+  const handleSend = () => {
+    if (!canSend) return;
+    setInputText('');
+    store.sendAnswer(inputText.trim());
+  };
 
   return (
     <AppShell>

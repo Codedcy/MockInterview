@@ -87,3 +87,61 @@ Traceback (most recent call last):
     if evaluation.get("adjust_questions"):
        ^^^^^^^^^^
 UnboundLocalError: cannot access local variable 'evaluation' where it is not associated with a value
+2026-06-26 19:13:35 | ERROR   | mockinterview.agent | Agent pipeline error
+Traceback (most recent call last):
+  File "C:\code/interview/backend\agent\engine.py", line 39, in run
+    await self._execute(interview_id, ctx, db)
+  File "C:\code/interview/backend\agent\engine.py", line 212, in _execute
+    if evaluation.get("adjust_questions"):
+       ^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'evaluation' where it is not associated with a value
+2026-06-26 19:13:36 | ERROR   | mockinterview.agent | Agent pipeline error
+Traceback (most recent call last):
+  File "C:\code/interview/backend\agent\engine.py", line 39, in run
+    await self._execute(interview_id, ctx, db)
+  File "C:\code/interview/backend\agent\engine.py", line 212, in _execute
+    if evaluation.get("adjust_questions"):
+       ^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'evaluation' where it is not associated with a value
+2026-06-26 19:13:52 | ERROR   | mockinterview.agent | Agent pipeline error
+Traceback (most recent call last):
+  File "C:\code/interview/backend\agent\engine.py", line 39, in run
+    await self._execute(interview_id, ctx, db)
+  File "C:\code/interview/backend\agent\engine.py", line 212, in _execute
+    if evaluation.get("adjust_questions"):
+       ^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'evaluation' where it is not associated with a value
+2026-06-26 19:13:55 | ERROR   | mockinterview.agent | Agent pipeline error
+Traceback (most recent call last):
+  File "C:\code/interview/backend\agent\engine.py", line 39, in run
+    await self._execute(interview_id, ctx, db)
+  File "C:\code/interview/backend\agent\engine.py", line 212, in _execute
+    if evaluation.get("adjust_questions"):
+       ^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'evaluation' where it is not associated with a value
+2026-06-26 19:14:20 | ERROR   | mockinterview.agent | Agent pipeline error
+Traceback (most recent call last):
+  File "C:\code/interview/backend\agent\engine.py", line 39, in run
+    await self._execute(interview_id, ctx, db)
+  File "C:\code/interview/backend\agent\engine.py", line 212, in _execute
+    if evaluation.get("adjust_questions"):
+       ^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'evaluation' where it is not associated with a value
+2026-06-26 19:17:18 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:17:45 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:27:26 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:27:50 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:37:31 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:37:58 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:47:38 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:48:06 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:57:45 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 19:58:28 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:07:54 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:08:34 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:08:59 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:09:10 | INFO    | mockinterview.agent | Extracted 4 library items from interview 6
+2026-06-26 20:18:01 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:28:08 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:28:37 | INFO    | httpx | HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-06-26 20:28:53 | INFO    | mockinterview.agent | Extracted 6 library items from interview 5
