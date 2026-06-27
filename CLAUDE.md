@@ -4,86 +4,75 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-MockInterview is an AI-powered mock interview platform with a Chinese (zh-CN) UI. It simulates the full interview lifecycle: resume upload → interview configuration → AI-driven Q&A session → scored assessment report → knowledge library. The app is currently a **frontend-only prototype** with all AI behavior simulated via timers (no backend/API integration).
+MockInterview is an AI-powered mock interview platform. Users upload resumes, configure target companies/positions, and an AI Agent generates personalized interviews with streaming Q&A, voice input, multi-dimensional scoring reports, and auto-generated knowledge libraries.
 
 ## Tech Stack
 
-- **Vanilla HTML/CSS/JS** — no framework, no build step, no package manager
-- **No dependencies** — files are served as static assets directly
-- **Design system:** Apple-inspired (SF Pro fonts, custom properties, `color-mix()`)
-- **Target language:** zh-CN (Chinese Simplified)
+- **Frontend:** React 18 + TypeScript + Vite + Tailwind CSS v4 + Zustand
+- **Backend:** Python 3.12 + FastAPI + SQLAlchemy 2.0 + SQLite (aiosqlite)
+- **AI:** DeepSeek V4 Pro via OpenAI-compatible API
+- **Search:** Self-built MCP Server — Bing HTML scraping + text extraction (zero API dependency)
+- **Voice:** Web Speech API (browser-side, continuous recognition)
+- **Language:** zh-CN (Chinese Simplified)
 
 ## Running the App
 
 ```bash
-# Serve from the front_end directory (any static server works)
-cd front_end
-python -m http.server 8080
-# Or: npx serve .
+# 1. Set API key
+export DEEPSEEK_API_KEY=sk-xxx
+# Or create backend/.env with: DEEPSEEK_API_KEY=sk-xxx
+
+# 2. One-click start
+./start.sh
+
+# 3. Or manual:
+cd backend && pip install -r requirements.txt && python main.py    # :8080
+cd frontend && npm install && npm run dev                           # :5173
 ```
 
-Open `http://localhost:8080` — the launcher page (`index.html`) is the entry point.
+## Running Tests
 
-No build, lint, or test commands exist — this is a pure static HTML prototype.
+```bash
+cd backend && python -m pytest tests/ -v
+```
 
 ## Architecture
 
-### Page Structure (Multi-Page, Not SPA)
+### Frontend (`frontend/`)
 
-Each screen is a standalone `.html` file navigated via `<a>` links and `window.location.href` redirects:
+SPA with 8 pages under `src/pages/`, shared layout (`AppShell` + `Sidebar`), and feature components. State management via Zustand (`src/store/interview.ts` for the core interview session). API client in `src/lib/api.ts`. Design tokens from the prototype are mapped to Tailwind v4 `@theme` in `src/styles/index.css`. SVG icon sprite injected at runtime (`src/components/icons/Icons.tsx`).
 
-| File | Purpose |
-|---|---|
-| `front_end/index.html` | Landing page with card-based launcher grid |
-| `front_end/screens/dashboard.html` | Stats overview + recent interviews table |
-| `front_end/screens/resumes.html` | Resume upload (mock) and list management |
-| `front_end/screens/resume-preview.html` | Formatted resume view (reads `?id=` from URL) |
-| `front_end/screens/create-interview.html` | Form to configure company/level/position |
-| `front_end/screens/interview-session.html` | Chat interface with simulated AI streaming |
-| `front_end/screens/report.html` | Score visualization, dimensions, strengths/weaknesses |
-| `front_end/screens/library.html` | Searchable, filterable knowledge base with inline editing |
+### Backend (`backend/`)
 
-### Data Layer (`front_end/js/store.js`)
+FastAPI monolith with layered architecture:
 
-`MockStore` is a global singleton (revealing module pattern, IIFE) that manages all state:
+- `models/` — SQLAlchemy ORM (6 tables: resumes, interviews, questions, messages, reports, library_items)
+- `schemas/` — Pydantic request/response models with `field_serializer` for datetime
+- `routers/` — Thin route layer: 14 REST + 3 SSE endpoints
+- `services/` — Business logic (resume CRUD, interview CRUD, library CRUD, report queries)
+- `services/resume_parser/` — PDF/DOCX → Markdown → LLM structurizer
+- `agent/` — **Core**: `engine.py` (4-phase lifecycle), `llm_client.py` (DeepSeek), `mcp_client.py`, `prompts.py`
+- `mcp_servers/web_search/` — FastMCP server with `web_search` + `web_fetch` tools
+- `errors.py` — `AppError` hierarchy → `{code, userMessage, detail}` responses
+- `config.py` — pydantic-settings from env vars (`.env` optional fallback)
 
-- **`localStorage`** (key: `mockinterview:data`) — persistent data: resumes, interviews, library items, auto-increment IDs. Seeded with demo data on first load.
-- **`sessionStorage`** — transient state: active interview (`mockinterview:activeInterview`) and active report (`mockinterview:activeReport`). Used to pass data between pages.
+### Agent Lifecycle (4 Phases)
 
-APIs: `getResumes()`, `addResume()`, `deleteResume()`, `getInterviews()`, `addInterview()`, `updateInterview()`, `getLibrary()`, `updateLibraryItem()`, `getActiveInterview()`, `setActiveInterview()`, `clearActiveInterview()`, `getActiveReport()`, `setActiveReport()`, `clearActiveReport()`.
+1. **PREPARE** — WebSearch for company interview intel → LLM generates dynamic dimensions + question outlines
+2. **EXECUTE** — Stream questions via SSE → wait for answer → evaluate → decide (pass/follow_up/hint)
+3. **REPORT** — Generate multi-dimension scored report using same dimensions from Phase 1
+4. **EXTRACT** — Extract knowledge points from conversation → populate library
 
-### Icon System (`front_end/js/icons.js`)
+### SSE Protocol
 
-Injects an inline SVG sprite (`<svg style="display:none"><defs>...`) into `document.body` on load. Icons are referenced via `<use href="#icon-name"/>`. All icons use 24×24 viewBox, 1.6px stroke, monoline style.
+POST `/api/v1/interviews/{id}/start` starts the agent. GET `/api/v1/interviews/{id}/stream` connects the EventSource. Events: `start`, `token`, `question`, `evaluation`, `follow_up`, `hint`, `complete`, `agent_error`.
 
-### CSS (`front_end/css/styles.css`)
+### Key Conventions
 
-Single stylesheet with:
-- **Design tokens** in `:root` (colors, fonts, spacing, radii, shadows, motion)
-- **Component classes**: `.app-shell` (sidebar + main grid), `.sidebar` / `.nav-item`, `.card`, `.btn-*`, `.field` / `.form-grid`, `.upload-zone`, `.interview-layout` (chat + question panel), `.report-header`, `.lib-accordion`, `.launcher-card`, badges, empty states
-- **Responsive** breakpoint at 1024px (collapses sidebar, stacks grids)
-
-### Sidebar Pattern (Duplicated Across Screens)
-
-Every screen file constructs its own sidebar via inline `<script>` that:
-1. Defines a `SCREENS` array (same 6 entries across all pages)
-2. Determines the current page from `window.location.pathname`
-3. Generates nav HTML with `active` class on the matching item
-
-This is intentionally copy-pasted — there is no shared templating or component system.
-
-### Simulated AI (interview-session.html)
-
-The interview chat uses `setInterval` to simulate streaming text (30ms per tick, 2-3 chars at a time). After all 6 hardcoded questions are answered, it generates a mock report object, saves it via `MockStore`, and redirects to the report page. No real API calls exist.
-
-### Artifact JSON Files
-
-`.artifact.json` files (e.g., `index.html.artifact.json`) are metadata markers from a design-to-code export pipeline (likely claude.ai artifacts). They record `kind: "html"`, `status: "complete"`, and `exports: ["html", "pdf", "zip"]`. They are not used at runtime — ignore them during development.
-
-## Key Conventions
-
-- **All JS is inline** in `<script>` tags or IIFE modules in `js/` — no ES modules, no `import`/`export`
-- **ES5-style JS** — `var` declarations, anonymous functions, no arrow functions (except in template literals inside `.map()` callbacks where they're mixed inconsistently)
-- **No framework** — DOM manipulation is direct (`innerHTML`, `querySelector`, `addEventListener`)
-- **Chinese text** throughout the UI, with mixed Chinese/English for technical terms
-- **Data seeding** — `store.js` contains hardcoded demo data that populates on first load if localStorage is empty
+- All UI text in Chinese; all prompts in Chinese
+- Frontend errors never expose HTTP codes — always `userMessage` strings
+- Backend errors return `{code, userMessage, detail}` — `userMessage` shown to user, `detail` behind fold
+- `front_end/` is the original HTML/CSS/JS prototype — **reference only**, not the running app
+- Interview dimensions are dynamically generated per interview (never hardcoded)
+- Follow-up questions limited to 2 rounds per question
+- SQLite file at `backend/data/mockinterview.db`, logs at `backend/data/server.log`

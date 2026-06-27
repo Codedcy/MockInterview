@@ -13,31 +13,24 @@ AI 驱动的模拟面试平台。上传简历，配置目标公司与岗位，AI
 ### 1. 配置 API Key
 
 ```bash
-# Windows
-setx DEEPSEEK_API_KEY sk-your-key-here
-
-# macOS / Linux
 export DEEPSEEK_API_KEY=sk-your-key-here
 ```
 
-也可以写入 `backend/.env` 文件（参考 `backend/.env.example`）。
+也可写入 `backend/.env`（不提交到 git）：
+
+```
+DEEPSEEK_API_KEY=sk-your-key-here
+```
 
 ### 2. 一键启动
 
 ```bash
-# macOS / Linux
 ./start.sh
-
-# Windows
-start.bat
 ```
 
-启动后：
-- 前端：http://localhost:5173
-- 后端 API：http://localhost:8080
-- 健康检查：http://localhost:8080/api/health
+启动后前端 http://localhost:5173，后端 http://localhost:8080，健康检查 http://localhost:8080/api/health。
 
-### 3. 手动启动（分步）
+### 3. 手动启动
 
 ```bash
 # 后端
@@ -45,7 +38,7 @@ cd backend
 pip install -r requirements.txt
 python main.py
 
-# 前端（新终端）
+# 前端（另开终端）
 cd frontend
 npm install
 npm run dev
@@ -68,42 +61,40 @@ npm run dev
 | 前端 | React 18 + TypeScript + Vite + Tailwind CSS v4 + Zustand |
 | 后端 | Python 3.12 + FastAPI + SQLAlchemy 2.0 + SQLite |
 | AI | DeepSeek V4 Pro（OpenAI 兼容 API） |
-| 搜索 | 自建 MCP Server — Bing HTML 抓取 + 正文提取（零 API 依赖） |
+| 搜索 | 自建 MCP Server — Bing HTML 抓取 + 正文提取 |
 | 语音 | Web Speech API（浏览器端，连续长时识别） |
 
 ## 项目结构
 
 ```
-interview/
-├── start.bat / start.sh        # 一键启动脚本
+├── start.sh                    # 一键启动
 ├── backend/
 │   ├── main.py                 # FastAPI 入口
-│   ├── config.py               # 环境变量配置
+│   ├── config.py               # 环境变量 / .env 配置
 │   ├── database.py             # SQLite + aiosqlite
-│   ├── errors.py               # 全局异常处理
+│   ├── errors.py               # 全局异常（{code, userMessage, detail}）
 │   ├── models/                 # SQLAlchemy ORM（6 张表）
-│   ├── schemas/                # Pydantic 请求/响应模型
-│   ├── routers/                # API 路由（14 REST + 3 SSE）
+│   ├── schemas/                # Pydantic 模型
+│   ├── routers/                # 14 REST + 3 SSE 端点
 │   ├── services/               # 业务逻辑 + 简历解析
 │   ├── agent/                  # Agent Engine + LLM Client + MCP
 │   ├── mcp_servers/web_search/ # WebSearch MCP Server
 │   └── tests/                  # pytest（20 tests）
 ├── frontend/
 │   └── src/
-│       ├── pages/              # 8 个页面组件
+│       ├── pages/              # 8 个页面
 │       ├── components/         # layout / icons / ui
-│       ├── store/              # Zustand 状态管理
-│       ├── lib/                # API 客户端 / 语音 / 错误处理
+│       ├── store/              # Zustand 状态
+│       ├── lib/                # API 客户端 / 语音 / 错误
 │       └── styles/             # Tailwind v4 design tokens
-├── front_end/                  # 原始 HTML/CSS/JS 原型（参考）
+├── front_end/                  # 原始原型（参考）
 └── docs/                       # PRD / 设计文档 / 实现计划
 ```
 
 ## 运行测试
 
 ```bash
-cd backend
-python -m pytest tests/ -v
+cd backend && python -m pytest tests/ -v
 ```
 
 ## 配置项
@@ -113,7 +104,7 @@ python -m pytest tests/ -v
 | `DEEPSEEK_API_KEY` | 是 | DeepSeek API 密钥 | — |
 | `DEEPSEEK_BASE_URL` | 否 | API 地址 | `https://api.deepseek.com` |
 | `DEEPSEEK_MODEL` | 否 | 模型 ID | `deepseek-v4-pro` |
-| `OCR_PROVIDER` | 否 | OCR 服务（`aliyun`/`baidu`/`paddleocr`） | — |
+| `OCR_PROVIDER` | 否 | OCR 服务 | — |
 
 ## License
 
