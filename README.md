@@ -87,7 +87,6 @@ npm run dev
 │       ├── store/              # Zustand 状态
 │       ├── lib/                # API 客户端 / 语音 / 错误
 │       └── styles/             # Tailwind v4 design tokens
-├── front_end/                  # 原始原型（参考）
 └── docs/                       # PRD / 设计文档 / 实现计划
 ```
 

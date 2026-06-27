@@ -72,7 +72,6 @@ POST `/api/v1/interviews/{id}/start` starts the agent. GET `/api/v1/interviews/{
 - All UI text in Chinese; all prompts in Chinese
 - Frontend errors never expose HTTP codes — always `userMessage` strings
 - Backend errors return `{code, userMessage, detail}` — `userMessage` shown to user, `detail` behind fold
-- `front_end/` is the original HTML/CSS/JS prototype — **reference only**, not the running app
 - Interview dimensions are dynamically generated per interview (never hardcoded)
 - Follow-up questions limited to 2 rounds per question
 - SQLite file at `backend/data/mockinterview.db`, logs at `backend/data/server.log`
