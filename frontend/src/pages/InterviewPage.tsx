@@ -78,34 +78,41 @@ export default function InterviewPage() {
           <h1 className="font-display text-2xl font-semibold">面试进行中</h1>
           <p className="text-base text-muted">与 AI 面试官实时对话，支持语音输入和流式问题。</p>
         </div>
-        <div className="flex flex-col items-center gap-4 py-12 text-center">
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-meta opacity-50">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-          </svg>
-          <h2 className="font-display text-xl font-semibold">没有进行中的面试</h2>
-          <p className="text-muted max-w-[50ch]">你需要先创建一场模拟面试才能进入对话。</p>
-          <div className="flex gap-3 mt-2">
-            <Link to="/create-interview" className="btn btn-primary">
-              <Icon name="icon-plus" size={16} /> 创建新面试
-            </Link>
-            <Link to="/dashboard" className="btn btn-secondary">返回首页</Link>
-          </div>
-        </div>
-
-        {!loading && inProgress.length > 0 && (
-          <div className="flex flex-col gap-3 max-w-[600px] mx-auto">
-            <h3 className="font-display text-lg font-semibold text-center mb-2">可以继续的面试</h3>
-            {inProgress.map(iv => (
-              <div key={iv.id} className="flex items-center justify-between p-4 border border-border rounded-md bg-bg hover:shadow-raised">
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-semibold">{iv.company} · {iv.position}</span>
-                  <span className="text-sm text-muted">{iv.level} — {iv.created_at?.slice(0,10)}</span>
+        {!loading && inProgress.length > 0 ? (
+          <div className="card">
+            <h3 className="font-display text-lg font-semibold mb-4">可以继续的面试</h3>
+            <div className="flex flex-col gap-3">
+              {inProgress.map(iv => (
+                <div key={iv.id} className="flex items-center justify-between p-4 border border-border-soft rounded-md bg-surface hover:shadow-raised transition-shadow">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-semibold">{iv.company} · {iv.position}</span>
+                    <span className="text-sm text-muted">{iv.level} — {iv.created_at?.slice(0,10)}</span>
+                  </div>
+                  <a href={`/interview?id=${iv.id}`} className="btn btn-primary text-xs">继续面试</a>
                 </div>
-                <a href={`/interview?id=${iv.id}`} className="btn btn-primary text-xs">继续面试</a>
-              </div>
-            ))}
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t border-border-soft flex justify-center">
+              <Link to="/create-interview" className="btn btn-primary">
+                <Icon name="icon-plus" size={16} /> 创建新面试
+              </Link>
+            </div>
           </div>
-        )}
+        ) : !loading ? (
+          <div className="flex flex-col items-center gap-4 py-12 text-center">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-meta opacity-50">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <h2 className="font-display text-xl font-semibold">没有进行中的面试</h2>
+            <p className="text-muted max-w-[50ch]">你需要先创建一场模拟面试才能进入对话。</p>
+            <div className="flex gap-3 mt-2">
+              <Link to="/create-interview" className="btn btn-primary">
+                <Icon name="icon-plus" size={16} /> 创建新面试
+              </Link>
+              <Link to="/dashboard" className="btn btn-secondary">返回首页</Link>
+            </div>
+          </div>
+        ) : null}
       </AppShell>
     );
   }
